@@ -1,0 +1,24 @@
+# Credentials and local configuration
+.env
+.env.*
+config/database.php
+config/session.php
+database-local-backup.php
+
+# Database exports and backups
+*.sql
+*.sql.zip
+*.bak
+
+# Temporary testing files
+generate-hash.php
+test-db.php
+test-session.php
+create_test_agent.php
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/

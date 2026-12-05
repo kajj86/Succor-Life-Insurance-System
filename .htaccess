@@ -1,0 +1,6 @@
+
+Options -Indexes
+
+<FilesMatch "^(database\.php|\.env)$">
+    Require all denied
+</FilesMatch>
