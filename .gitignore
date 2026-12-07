@@ -12,6 +12,7 @@ database-local-backup.php
 
 # Temporary testing files
 generate-hash.php
+test_db.php
 test-db.php
 test-session.php
 create_test_agent.php

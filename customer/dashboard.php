@@ -14,6 +14,7 @@ if (
 require_once "../config/database.php";
 
 $userId = $_SESSION["user_id"];
+$isReturningUser = !empty($_SESSION["is_returning_user"]);
 
 try {
     // Get customer information
@@ -134,7 +135,7 @@ function escape($value) {
         <!-- Welcome -->
         <section class="welcome-card">
             <h2>
-                Welcome back,
+                <?= $isReturningUser ? "Welcome back, " : "Welcome, " ?>
                 <?= escape($customer["first_name"]) ?>!
             </h2>
 

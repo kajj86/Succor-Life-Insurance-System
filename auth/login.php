@@ -1,6 +1,11 @@
 <?php
 
 require_once __DIR__ . '/../config/session.php';
+
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+header("Expires: 0");
+
 require_once __DIR__ . '/../config/database.php';
 
 // Redirect already logged-in users.
@@ -133,12 +138,32 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         ");
                         $clearQuery->execute([$email]);
 
+                        // Increment the account's successful login count.
+                        $incrementLoginCount = $pdo->prepare("
+                            UPDATE users
+                            SET login_count = login_count + 1
+                            WHERE user_id = ?
+                        ");
+                        $incrementLoginCount->execute([(int) $user["user_id"]]);
+
+                        // Read the updated count to determine the dashboard greeting.
+                        $countLoginQuery = $pdo->prepare("
+                            SELECT login_count
+                            FROM users
+                            WHERE user_id = ?
+                            LIMIT 1
+                        ");
+                        $countLoginQuery->execute([(int) $user["user_id"]]);
+                        $loginCount = (int) $countLoginQuery->fetchColumn();
+
                         // Prevent session fixation and rotate the CSRF token.
                         session_regenerate_id(true);
 
                         $_SESSION["user_id"] = (int) $user["user_id"];
                         $_SESSION["email"] = $user["email"];
                         $_SESSION["role"] = $user["role"];
+                        $_SESSION["login_count"] = $loginCount;
+                        $_SESSION["is_returning_user"] = ($loginCount > 1);
                         $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 
                         // Redirect according to the account role.
@@ -310,7 +335,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <div class="login-container">
 
-    <h1>Welcome Back</h1>
+    <h1>Welcome To Succor</h1>
 
     <p class="subtitle">
         Log in to your Succor account.
@@ -365,5 +390,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 </div>
 
+<script src="../assets/js/script.js"></script>
 </body>
+
+
+
 </html>
